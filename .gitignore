@@ -11,3 +11,7 @@ instance/*.sqlite
 .DS_Store
 .vscode/
 .pytest_cache/
+
+*.db
+*.sqlite
+.agents/
