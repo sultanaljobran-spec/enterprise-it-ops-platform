@@ -54,6 +54,11 @@ Total Tickets, Open Tickets, Resolved Tickets, Critical Tickets, SLA Breaches, a
 
 Each report includes an Excel export button.
 
+## Project Documentation
+
+- [Project Overview](docs/PROJECT_OVERVIEW.md)
+- [Screenshots Documentation](docs/SCREENSHOTS.md)
+
 ## Demo Users
 
 | Email | Password | Role |
