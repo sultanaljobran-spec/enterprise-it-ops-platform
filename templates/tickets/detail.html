@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Ticket #{{ ticket.id }}</h1>
+        <p class="page-subtitle">{{ ticket.title }}</p>
+    </div>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('tickets.list_tickets') }}">Back</a>
+</div>
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Issue Details</span>
+                <span class="badge badge-sla-{{ ticket.sla_status()|lower|replace(' ', '-') }}">{{ ticket.sla_status() }}</span>
+            </div>
+            <div class="card-body">
+                <h2 class="h5">{{ ticket.title }}</h2>
+                <p>{{ ticket.description }}</p>
+                <dl class="row mb-0 detail-meta">
+                    <dt class="col-sm-3">Created by</dt><dd class="col-sm-9">{{ ticket.created_by.name }}</dd>
+                    <dt class="col-sm-3">Application</dt><dd class="col-sm-9">{{ ticket.application.name if ticket.application else 'None' }}</dd>
+                    <dt class="col-sm-3">Asset</dt><dd class="col-sm-9">{{ ticket.asset.asset_tag if ticket.asset else 'None' }}</dd>
+                    <dt class="col-sm-3">Status</dt><dd class="col-sm-9"><span class="badge badge-status-{{ ticket.status|lower|replace(' ', '-') }}">{{ ticket.status }}</span></dd>
+                    <dt class="col-sm-3">Priority</dt><dd class="col-sm-9"><span class="badge badge-priority-{{ ticket.priority|lower }}">{{ ticket.priority }}</span></dd>
+                    <dt class="col-sm-3">Due date</dt><dd class="col-sm-9">{{ ticket.due_date.strftime('%Y-%m-%d %H:%M') if ticket.due_date else 'N/A' }}</dd>
+                    <dt class="col-sm-3">Resolution</dt><dd class="col-sm-9">{{ ticket.resolution_notes or 'No resolution notes yet.' }}</dd>
+                </dl>
+            </div>
+        </div>
+        {% if current_user.role in ['Admin', 'IT Support Agent'] %}
+        <form class="card card-body mb-3" method="post" action="{{ url_for('tickets.update_ticket', ticket_id=ticket.id) }}">
+            <h2 class="h6 mb-3">Update Ticket</h2>
+            <div class="row g-3">
+                <div class="col-md-4"><label class="form-label">Status</label><select class="form-select" name="status">{% for item in statuses %}<option {% if ticket.status == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+                <div class="col-md-4"><label class="form-label">Priority</label><select class="form-select" name="priority">{% for item in priorities %}<option {% if ticket.priority == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+                <div class="col-md-4"><label class="form-label">Assigned Agent</label><select class="form-select" name="assigned_to_id"><option value="">Unassigned</option>{% for agent in agents %}<option value="{{ agent.id }}" {% if ticket.assigned_to_id == agent.id %}selected{% endif %}>{{ agent.name }}</option>{% endfor %}</select></div>
+                <div class="col-12"><label class="form-label">Resolution Notes</label><textarea class="form-control" name="resolution_notes" rows="3">{{ ticket.resolution_notes or '' }}</textarea></div>
+            </div>
+            <div class="mt-3"><button class="btn btn-primary">Save Changes</button></div>
+        </form>
+        {% endif %}
+        <form class="card card-body" method="post">
+            <h2 class="h6 mb-3">Add Comment</h2>
+            <textarea class="form-control mb-3" name="comment" rows="3" required></textarea>
+            <div><button class="btn btn-outline-primary">Add Comment</button></div>
+        </form>
+    </div>
+    <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h6">Comments</h2>
+                {% for comment in ticket.comments %}
+                    <div class="activity-item">
+                    <div class="small text-muted">{{ comment.author.name }} - {{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+                    <div>{{ comment.comment }}</div>
+                </div>
+                {% else %}<p class="text-muted mb-0">No comments yet.</p>{% endfor %}
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h6">History</h2>
+                {% for item in ticket.history %}
+                <div class="activity-item small">{{ item.changed_at.strftime('%Y-%m-%d %H:%M') }}: {{ item.field_name }} changed from {{ item.old_value }} to {{ item.new_value }}</div>
+                {% else %}<p class="text-muted mb-0">No history yet.</p>{% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Applications</h1>
+        <p class="page-subtitle">Business application registry with ownership and incident visibility.</p>
+    </div>
+    {% if current_user.role == 'Admin' %}<a class="btn btn-primary btn-sm" href="{{ url_for('applications.create_application') }}">Add Application</a>{% endif %}
+</div>
+<div class="card">
+    <div class="table-card-header">
+        <div>
+            <div class="fw-bold">Application Registry</div>
+            <div class="small text-muted">{{ applications|length }} application{{ '' if applications|length == 1 else 's' }}</div>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Name</th><th>Department</th><th>Criticality</th><th>Status</th><th>Related Tickets</th></tr></thead>
+            <tbody>
+            {% for app in applications %}
+            <tr>
+                <td><a href="{{ url_for('applications.detail', application_id=app.id) }}">{{ app.name }}</a></td>
+                <td>{{ app.department.name if app.department else 'None' }}</td>
+                <td><span class="badge badge-priority-{{ app.criticality|lower }}">{{ app.criticality }}</span></td>
+                <td>{{ app.status }}</td>
+                <td>{{ app.tickets|length }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="empty-state">No applications found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

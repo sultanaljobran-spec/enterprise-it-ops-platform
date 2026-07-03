@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{{ asset.asset_tag }} - {{ asset.name }}</h1>
+        <p class="page-subtitle">Asset details, ownership, lifecycle status, and related tickets.</p>
+    </div>
+    {% if current_user.role == 'Admin' %}
+    <div><a class="btn btn-outline-primary btn-sm" href="{{ url_for('assets.edit_asset', asset_id=asset.id) }}">Edit</a><form method="post" action="{{ url_for('assets.delete_asset', asset_id=asset.id) }}" class="d-inline"><button class="btn btn-outline-danger btn-sm">Delete</button></form></div>
+    {% endif %}
+</div>
+<div class="row g-3">
+    <div class="col-lg-4"><div class="card card-body"><dl class="mb-0"><dt>Type</dt><dd>{{ asset.asset_type }}</dd><dt>Serial Number</dt><dd>{{ asset.serial_number or 'N/A' }}</dd><dt>Assigned User</dt><dd>{{ asset.assigned_user.name if asset.assigned_user else 'Unassigned' }}</dd><dt>Department</dt><dd>{{ asset.department.name if asset.department else 'None' }}</dd><dt>Status</dt><dd>{{ asset.status }}</dd><dt>Criticality</dt><dd><span class="badge badge-priority-{{ asset.criticality|lower }}">{{ asset.criticality }}</span></dd><dt>Warranty Expiry</dt><dd>{{ asset.warranty_expiry or 'N/A' }}</dd></dl></div></div>
+    <div class="col-lg-8"><div class="card"><div class="table-card-header"><div class="fw-bold">Related Tickets</div></div><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>ID</th><th>Title</th><th>Status</th><th>Priority</th></tr></thead><tbody>{% for ticket in asset.tickets %}<tr><td>#{{ ticket.id }}</td><td><a href="{{ url_for('tickets.detail', ticket_id=ticket.id) }}">{{ ticket.title }}</a></td><td><span class="badge badge-status-{{ ticket.status|lower|replace(' ', '-') }}">{{ ticket.status }}</span></td><td><span class="badge badge-priority-{{ ticket.priority|lower }}">{{ ticket.priority }}</span></td></tr>{% else %}<tr><td colspan="4" class="empty-state">No related tickets.</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{{ application.name }}</h1>
+        <p class="page-subtitle">Application ownership, status, support notes, and related tickets.</p>
+    </div>
+    {% if current_user.role == 'Admin' %}
+    <div>
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('applications.edit_application', application_id=application.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('applications.delete_application', application_id=application.id) }}" class="d-inline"><button class="btn btn-outline-danger btn-sm">Delete</button></form>
+    </div>
+    {% endif %}
+</div>
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card card-body">
+            <dl class="mb-0">
+                <dt>Department</dt><dd>{{ application.department.name if application.department else 'None' }}</dd>
+                <dt>Business Owner</dt><dd>{{ application.business_owner or 'N/A' }}</dd>
+                <dt>Technical Owner</dt><dd>{{ application.technical_owner or 'N/A' }}</dd>
+                <dt>Criticality</dt><dd><span class="badge badge-priority-{{ application.criticality|lower }}">{{ application.criticality }}</span></dd>
+                <dt>Status</dt><dd>{{ application.status }}</dd>
+                <dt>Support Notes</dt><dd>{{ application.support_notes or 'N/A' }}</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="table-card-header"><div class="fw-bold">Related Tickets</div></div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>ID</th><th>Title</th><th>Status</th><th>Priority</th></tr></thead>
+                    <tbody>{% for ticket in application.tickets %}<tr><td>#{{ ticket.id }}</td><td><a href="{{ url_for('tickets.detail', ticket_id=ticket.id) }}">{{ ticket.title }}</a></td><td><span class="badge badge-status-{{ ticket.status|lower|replace(' ', '-') }}">{{ ticket.status }}</span></td><td><span class="badge badge-priority-{{ ticket.priority|lower }}">{{ ticket.priority }}</span></td></tr>{% else %}<tr><td colspan="4" class="empty-state">No related tickets.</td></tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

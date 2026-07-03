@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Assets</h1>
+        <p class="page-subtitle">IT hardware and service assets with assignment and support context.</p>
+    </div>
+    {% if current_user.role == 'Admin' %}<a class="btn btn-primary btn-sm" href="{{ url_for('assets.create_asset') }}">Add Asset</a>{% endif %}
+</div>
+<div class="card">
+    <div class="table-card-header">
+        <div>
+            <div class="fw-bold">Asset Inventory</div>
+            <div class="small text-muted">{{ assets|length }} asset{{ '' if assets|length == 1 else 's' }}</div>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Asset Tag</th><th>Name</th><th>Type</th><th>Assigned User</th><th>Status</th><th>Criticality</th></tr></thead>
+            <tbody>{% for asset in assets %}<tr><td><a href="{{ url_for('assets.detail', asset_id=asset.id) }}">{{ asset.asset_tag }}</a></td><td>{{ asset.name }}</td><td>{{ asset.asset_type }}</td><td>{{ asset.assigned_user.name if asset.assigned_user else 'Unassigned' }}</td><td>{{ asset.status }}</td><td><span class="badge badge-priority-{{ asset.criticality|lower }}">{{ asset.criticality }}</span></td></tr>{% else %}<tr><td colspan="6" class="empty-state">No assets found.</td></tr>{% endfor %}</tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

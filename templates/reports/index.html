@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Reports</h1>
+        <p class="page-subtitle">Management-ready browser reports with Excel exports.</p>
+    </div>
+    <a class="btn btn-success btn-sm" href="{{ url_for('reports.export', report_type=report_type) }}">Export Current Report</a>
+</div>
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><a class="nav-link {% if report_type == 'ticket-summary' %}active{% endif %}" href="{{ url_for('reports.index', type='ticket-summary') }}">Ticket Summary</a></li>
+    <li class="nav-item"><a class="nav-link {% if report_type == 'sla-performance' %}active{% endif %}" href="{{ url_for('reports.index', type='sla-performance') }}">SLA Performance</a></li>
+    <li class="nav-item"><a class="nav-link {% if report_type == 'application-incidents' %}active{% endif %}" href="{{ url_for('reports.index', type='application-incidents') }}">Application Incidents</a></li>
+    <li class="nav-item"><a class="nav-link {% if report_type == 'asset-inventory' %}active{% endif %}" href="{{ url_for('reports.index', type='asset-inventory') }}">Asset Inventory</a></li>
+</ul>
+
+{% if report_type == 'ticket-summary' %}
+<div class="card"><div class="table-card-header"><div class="fw-bold">Ticket Summary Report</div></div><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>ID</th><th>Title</th><th>Priority</th><th>Status</th><th>Created By</th><th>Assigned</th><th>SLA</th></tr></thead><tbody>{% for ticket in tickets %}<tr><td>#{{ ticket.id }}</td><td>{{ ticket.title }}</td><td><span class="badge badge-priority-{{ ticket.priority|lower }}">{{ ticket.priority }}</span></td><td><span class="badge badge-status-{{ ticket.status|lower|replace(' ', '-') }}">{{ ticket.status }}</span></td><td>{{ ticket.created_by.name }}</td><td>{{ ticket.assigned_to.name if ticket.assigned_to else 'Unassigned' }}</td><td><span class="badge badge-sla-{{ ticket.sla_status()|lower|replace(' ', '-') }}">{{ ticket.sla_status() }}</span></td></tr>{% endfor %}</tbody></table></div></div>
+{% elif report_type == 'sla-performance' %}
+<div class="row g-3 mb-3"><div class="col-md-4"><div class="card card-body"><div class="text-muted small">Average Resolution Time</div><div class="h3 mb-0">{{ avg_resolution }}</div></div></div></div>
+<div class="card"><div class="table-card-header"><div class="fw-bold">SLA Performance Report</div></div><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>ID</th><th>Title</th><th>Priority</th><th>Due Date</th><th>Resolved At</th><th>SLA Status</th></tr></thead><tbody>{% for ticket in tickets %}<tr><td>#{{ ticket.id }}</td><td>{{ ticket.title }}</td><td><span class="badge badge-priority-{{ ticket.priority|lower }}">{{ ticket.priority }}</span></td><td>{{ ticket.due_date.strftime('%Y-%m-%d %H:%M') if ticket.due_date else 'N/A' }}</td><td>{{ ticket.resolved_at.strftime('%Y-%m-%d %H:%M') if ticket.resolved_at else 'Unresolved' }}</td><td><span class="badge badge-sla-{{ ticket.sla_status()|lower|replace(' ', '-') }}">{{ ticket.sla_status() }}</span></td></tr>{% endfor %}</tbody></table></div></div>
+{% elif report_type == 'application-incidents' %}
+<div class="card"><div class="table-card-header"><div class="fw-bold">Application Incident Report</div></div><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Application</th><th>Department</th><th>Criticality</th><th>Status</th><th>Related Tickets</th><th>Open Tickets</th></tr></thead><tbody>{% for app in applications %}<tr><td>{{ app.name }}</td><td>{{ app.department.name if app.department else '' }}</td><td><span class="badge badge-priority-{{ app.criticality|lower }}">{{ app.criticality }}</span></td><td>{{ app.status }}</td><td>{{ app.tickets|length }}</td><td>{{ app.tickets|selectattr('status', 'ne', 'Resolved')|selectattr('status', 'ne', 'Closed')|list|length }}</td></tr>{% endfor %}</tbody></table></div></div>
+{% else %}
+<div class="card"><div class="table-card-header"><div class="fw-bold">Asset Inventory Report</div></div><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Asset Tag</th><th>Name</th><th>Type</th><th>Assigned User</th><th>Department</th><th>Status</th><th>Warranty</th></tr></thead><tbody>{% for asset in assets %}<tr><td>{{ asset.asset_tag }}</td><td>{{ asset.name }}</td><td>{{ asset.asset_type }}</td><td>{{ asset.assigned_user.name if asset.assigned_user else '' }}</td><td>{{ asset.department.name if asset.department else '' }}</td><td>{{ asset.status }}</td><td>{{ asset.warranty_expiry or '' }}</td></tr>{% endfor %}</tbody></table></div></div>
+{% endif %}
+{% endblock %}

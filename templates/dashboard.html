@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">{{ dashboard_scope }} - {{ dashboard_subtitle }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        {% if current_user.role == 'Employee' %}
+        <a class="btn btn-primary btn-sm" href="{{ url_for('tickets.create_ticket') }}">Create Ticket</a>
+        {% endif %}
+        <a class="btn btn-outline-danger btn-sm" href="{{ url_for('tickets.overdue') }}">Overdue: {{ overdue_count }}</a>
+    </div>
+</div>
+<div class="row g-3 mb-4">
+    {% for card in kpi_cards %}
+    <div class="col-sm-6 col-xl-2">
+        <div class="card kpi-card h-100">
+            <div class="card-body">
+                <div class="kpi-icon">{{ card.icon }}</div>
+                <div>
+                    <div class="kpi-label">{{ card.label }}</div>
+                    <div class="kpi-value">{{ card.value }}</div>
+                    <div class="kpi-note">{{ card.note }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-xl-8">
+        <div class="card h-100">
+            <div class="table-card-header">
+                <div>
+                    <div class="fw-bold">Recent Tickets</div>
+                    <div class="small text-muted">Latest records in your dashboard scope</div>
+                </div>
+                <a class="btn btn-outline-primary btn-sm" href="{{ url_for('tickets.list_tickets') }}">View Tickets</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><th>ID</th><th>Title</th><th>Status</th><th>Priority</th><th>SLA</th></tr></thead>
+                    <tbody>
+                    {% for ticket in recent_tickets %}
+                    <tr>
+                        <td>#{{ ticket.id }}</td>
+                        <td><a href="{{ url_for('tickets.detail', ticket_id=ticket.id) }}">{{ ticket.title }}</a></td>
+                        <td><span class="badge badge-status-{{ ticket.status|lower|replace(' ', '-') }}">{{ ticket.status }}</span></td>
+                        <td><span class="badge badge-priority-{{ ticket.priority|lower }}">{{ ticket.priority }}</span></td>
+                        <td><span class="badge badge-sla-{{ ticket.sla_status()|lower|replace(' ', '-') }}">{{ ticket.sla_status() }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="empty-state">No tickets are available for this dashboard.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card quick-actions-card">
+            <div class="card-header">Quick Actions</div>
+            <div class="card-body quick-actions-body">
+                {% for action in quick_actions %}
+                <a class="btn btn-{{ action.style }} btn-sm" href="{{ url_for(action.url) }}">{{ action.label }}</a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+<div class="mb-3">
+    <h2 class="h5 mb-1">{{ chart_section_title }}</h2>
+    <p class="text-muted mb-0">{{ chart_section_subtitle }}</p>
+</div>
+<div class="row g-3">
+    {% if current_user.role == 'Employee' and not charts|selectattr('data')|list %}
+    <div class="col-12">
+        <div class="card">
+            <div class="empty-state">No chart data available yet. Create or track tickets to see activity here.</div>
+        </div>
+    </div>
+    {% endif %}
+    {% for chart in charts %}
+    {% if chart.data %}
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="h6 mb-3">{{ chart.title }}</h3>
+                <div class="chart-container">
+                    <canvas id="{{ chart.id }}"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const chartData = {{ charts|tojson }};
+function drawChart(chart) {
+    const data = chart.data || {};
+    new Chart(document.getElementById(chart.id), {
+        type: chart.type || 'bar',
+        data: {
+            labels: Object.keys(data),
+            datasets: [{
+                data: Object.values(data),
+                borderColor: '#1f5eff',
+                backgroundColor: ['#1f5eff','#198754','#f59e0b','#dc3545','#6f42c1','#20c997'],
+                tension: 0.35,
+                fill: false
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+    });
+}
+chartData.filter(chart => chart.data && Object.keys(chart.data).length > 0).forEach(drawChart);
+</script>
+{% endblock %}

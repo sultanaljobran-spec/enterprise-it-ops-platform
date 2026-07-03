@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{{ 'My Tickets' if current_user.role == 'Employee' else 'Tickets' }}</h1>
+        <p class="page-subtitle">Search, filter, and review support work with SLA visibility.</p>
+    </div>
+    <div>
+        <a class="btn btn-outline-danger btn-sm" href="{{ url_for('tickets.overdue') }}">Overdue</a>
+        {% if current_user.role in ['Admin', 'IT Support Agent', 'Employee'] %}
+        <a class="btn btn-primary btn-sm" href="{{ url_for('tickets.create_ticket') }}">New Ticket</a>
+        {% endif %}
+    </div>
+</div>
+<form class="card card-body mb-3" method="get">
+    <div class="row g-2">
+        <div class="col-md-3"><input class="form-control" name="search" placeholder="Search title or description" value="{{ filters.get('search', '') }}"></div>
+        <div class="col-md-2"><select class="form-select" name="status"><option value="">All statuses</option>{% for item in statuses %}<option value="{{ item }}" {% if filters.get('status') == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+        <div class="col-md-2"><select class="form-select" name="priority"><option value="">All priorities</option>{% for item in priorities %}<option value="{{ item }}" {% if filters.get('priority') == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+        <div class="col-md-2"><select class="form-select" name="category"><option value="">All categories</option>{% for item in categories %}<option value="{{ item }}" {% if filters.get('category') == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+        <div class="col-md-2"><select class="form-select" name="assigned_to"><option value="">All agents</option>{% for agent in agents %}<option value="{{ agent.id }}" {% if filters.get('assigned_to') == agent.id|string %}selected{% endif %}>{{ agent.name }}</option>{% endfor %}</select></div>
+        <div class="col-md-1 d-grid"><button class="btn btn-outline-primary">Filter</button></div>
+    </div>
+</form>
+<div class="card">
+    <div class="table-card-header">
+        <div>
+            <div class="fw-bold">Ticket Queue</div>
+            <div class="small text-muted">{{ tickets|length }} record{{ '' if tickets|length == 1 else 's' }} found</div>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>ID</th><th>Title</th><th>Status</th><th>Priority</th><th>Category</th><th>Assigned</th><th>Due</th><th>SLA</th></tr></thead>
+            <tbody>
+            {% for ticket in tickets %}
+            <tr>
+                <td>#{{ ticket.id }}</td>
+                <td><a href="{{ url_for('tickets.detail', ticket_id=ticket.id) }}">{{ ticket.title }}</a></td>
+                <td><span class="badge badge-status-{{ ticket.status|lower|replace(' ', '-') }}">{{ ticket.status }}</span></td>
+                <td><span class="badge badge-priority-{{ ticket.priority|lower }}">{{ ticket.priority }}</span></td>
+                <td>{{ ticket.category }}</td>
+                <td>{{ ticket.assigned_to.name if ticket.assigned_to else 'Unassigned' }}</td>
+                <td>{{ ticket.due_date.strftime('%Y-%m-%d %H:%M') if ticket.due_date else 'N/A' }}</td>
+                <td><span class="badge badge-sla-{{ ticket.sla_status()|lower|replace(' ', '-') }}">{{ ticket.sla_status() }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" class="empty-state">No tickets found. Adjust the filters or create a new ticket.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

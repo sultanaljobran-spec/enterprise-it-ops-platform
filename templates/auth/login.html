@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="login-page">
+    <div class="login-panel">
+        <div class="text-center mb-3">
+            <h1 class="h3 mb-1">Enterprise IT Ops</h1>
+            <p class="text-muted mb-0">Support tickets, assets, applications, SLA reporting, and audit logs.</p>
+        </div>
+        <form method="post" class="card card-body">
+            <label class="form-label">Email</label>
+            <input class="form-control mb-3" type="email" name="email" required autofocus>
+            <label class="form-label">Password</label>
+            <input class="form-control mb-3" type="password" name="password" required>
+            <button class="btn btn-primary w-100" type="submit">Login</button>
+            <hr>
+            <div class="small">
+                <div class="fw-bold mb-2">Demo users</div>
+                <div class="d-flex justify-content-between py-1 border-bottom"><span>Admin</span><span>admin@example.com / admin123</span></div>
+                <div class="d-flex justify-content-between py-1 border-bottom"><span>Agent</span><span>agent@example.com / agent123</span></div>
+                <div class="d-flex justify-content-between py-1 border-bottom"><span>Employee</span><span>employee@example.com / employee123</span></div>
+                <div class="d-flex justify-content-between py-1"><span>Manager</span><span>manager@example.com / manager123</span></div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
