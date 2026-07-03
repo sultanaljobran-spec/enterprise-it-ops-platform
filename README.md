@@ -2,6 +2,10 @@
 
 A standalone Flask portfolio project that simulates an enterprise IT operations desk. It covers support tickets, application incidents, asset management, SLA tracking, dashboards, reports, Excel exports, and audit logs.
 
+## Project Status
+
+Portfolio-ready MVP. The application is designed for local demonstration, GitHub review, and job interview discussion. It includes seeded demo data, role-based workflows, screenshots, and documentation, while keeping the codebase beginner-friendly and easy to explain.
+
 ## Business Problem
 
 IT teams need a simple way to track employee issues, assign support work, monitor business applications and assets, and report on SLA performance for management.
@@ -59,13 +63,35 @@ Each report includes an Excel export button.
 | employee@example.com | employee123 | Employee |
 | manager@example.com | manager123 | Manager |
 
+## Security Note
+
+The demo credentials are included for portfolio review only. This project is not production-ready without additional hardening such as stronger secret management, CSRF protection, input validation, HTTPS, production database configuration, password policy enforcement, audit retention controls, and deployment security review.
+
 ## How to Run Locally
 
-```bash
+### Windows PowerShell
+
+```powershell
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
-flask --app app init-db
+python -m flask --app app init-db
+python app.py
+```
+
+Optional PowerShell execution policy fix if virtual environment activation is blocked:
+
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+
+### macOS / Linux
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+python -m flask --app app init-db
 python app.py
 ```
 
@@ -89,9 +115,15 @@ For a detailed walkthrough of all user roles and platform modules, see:
 
 ![Admin Dashboard](docs/screenshots/02-admin-dashboard.png)
 
+Admin Dashboard: global operational KPIs, role-based charts, SLA visibility, and quick access to management workflows.
+
 ![Ticket Queue](docs/screenshots/03-admin-ticket-queue.png)
 
+Ticket Queue: searchable support tickets with status, priority, assignment, due dates, and SLA indicators.
+
 ![Reports](docs/screenshots/07-admin-reports-ticket-summary.png)
+
+Reports: management-ready ticket summary data with browser viewing and Excel export support.
 
 ### Capturing Screenshots
 
