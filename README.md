@@ -4,7 +4,7 @@ A standalone Flask portfolio project that simulates an enterprise IT operations 
 
 ## Project Status
 
-Portfolio-ready MVP. The application is designed for local demonstration, GitHub review, and job interview discussion. It includes seeded demo data, role-based workflows, screenshots, and documentation, while keeping the codebase beginner-friendly and easy to explain.
+Portfolio-ready MVP. The application is designed for local demonstration, GitHub review, technical demonstration and project walkthrough. It includes seeded demo data, role-based workflows, screenshots, and documentation, while keeping the codebase beginner-friendly and easy to explain.
 
 ## Business Problem
 
@@ -78,7 +78,7 @@ The demo credentials are included for portfolio review only. This project is not
 
 ```powershell
 python -m venv venv
-venv\Scripts\activate
+.\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python -m flask --app app init-db
 python app.py
@@ -87,7 +87,7 @@ python app.py
 Optional PowerShell execution policy fix if virtual environment activation is blocked:
 
 ```powershell
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ```
 
 ### macOS / Linux
@@ -140,7 +140,7 @@ python -m playwright install chromium
 python scripts/capture_screenshots.py
 ```
 
-## Interview Explanation
+## Technical Overview
 
 This project demonstrates how an IT operations platform connects ticket management with applications, assets, SLA policies, reporting, and audit trails. The code is intentionally simple: Flask blueprints organize the modules, SQLAlchemy models define relationships, helper functions handle authentication and SLA logic, and templates keep the UI easy to follow.
 

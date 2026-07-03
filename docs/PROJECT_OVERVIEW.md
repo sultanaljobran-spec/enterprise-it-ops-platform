@@ -134,12 +134,14 @@ Can view dashboards, ticket queues, and management reports.
 | employee@example.com | employee123 | Employee |
 | manager@example.com | manager123 | Manager |
 
-## Interview Explanation
+## Technical Walkthrough
 
-This project demonstrates practical IT operations workflows through a database-backed Flask application. It shows how business users submit support requests, how support agents manage ticket assignment and resolution, how managers review service performance, and how administrators maintain audit visibility.
+This project demonstrates a database-backed IT operations workflow built with Flask and SQLAlchemy. Business users can submit support requests, IT support agents can manage ticket assignment and resolution, managers can review service performance, and administrators can monitor audit activity across the platform.
 
-The platform connects ticket management with application support, asset visibility, SLA tracking, reporting, and audit logs. These features reflect common enterprise IT service management concepts while keeping the implementation clear enough to explain in a technical interview.
+The system connects ticket management with application support, IT asset visibility, SLA tracking, browser-based reports, Excel exports, and audit logs. This structure reflects common enterprise IT service management workflows while keeping the implementation clear, modular, and suitable for technical review.
 
-## How to Present This Project
+## Business and Technical Value
 
-This project simulates an enterprise IT operations platform used by IT teams to manage support tickets, application incidents, assets, SLA performance, reports, and audit logs. It demonstrates how information systems connect business users, support agents, managers, and administrators through structured workflows and database-backed reporting.
+The platform shows how an Information Systems solution can connect business users, IT support teams, managers, and administrators through structured workflows. It demonstrates practical use of role-based access, relational database design, SLA logic, operational dashboards, and management reporting.
+
+From a business perspective, the system improves visibility over support requests, application incidents, asset-related issues, SLA performance, and audit history. From a technical perspective, it demonstrates Flask routing, SQLAlchemy relationships, database-backed workflows, Bootstrap UI design, Chart.js dashboards, and Excel report exports.
